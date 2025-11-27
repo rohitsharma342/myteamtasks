@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../models/user.dart';
+import '../models/team.dart';
 import '../data/static_data.dart';
 import 'package:uuid/uuid.dart';
 
@@ -9,11 +10,13 @@ class TaskController extends ChangeNotifier {
   List<Task> _filteredTasks = [];
   String _currentFilter = 'All';
   String _searchQuery = '';
+  Team? _selectedTeam;
   int _notificationCount = 3;
 
   List<Task> get tasks => _filteredTasks;
   String get currentFilter => _currentFilter;
   String get searchQuery => _searchQuery;
+  Team? get selectedTeam => _selectedTeam;
   int get notificationCount => _notificationCount;
 
   TaskController() {
@@ -35,10 +38,22 @@ class TaskController extends ChangeNotifier {
     _applyFilters();
   }
 
+  void setTeamFilter(Team? team) {
+    _selectedTeam = team;
+    _applyFilters();
+  }
+
   void _applyFilters() {
     List<Task> filtered = List.from(_tasks);
     
-    // Apply filter
+    // Apply team filter first
+    if (_selectedTeam != null) {
+      filtered = filtered.where((task) {
+        return _selectedTeam!.memberIds.contains(task.assignee.id);
+      }).toList();
+    }
+    
+    // Apply status filter
     switch (_currentFilter) {
       case 'My Tasks':
         filtered = filtered.where((task) => task.assignee.id == StaticData.getCurrentUser().id).toList();
@@ -137,5 +152,14 @@ class TaskController extends ChangeNotifier {
   void markNotificationsAsRead() {
     _notificationCount = 0;
     notifyListeners();
+  }
+
+  List<Team> getAvailableTeams() {
+    return StaticData.getTeams();
+  }
+
+  void clearTeamFilter() {
+    _selectedTeam = null;
+    _applyFilters();
   }
 }

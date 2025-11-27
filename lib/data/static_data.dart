@@ -1,5 +1,6 @@
 import '../models/user.dart';
 import '../models/task.dart';
+import '../models/team.dart';
 
 class StaticData {
   static final List<User> users = [
@@ -42,6 +43,37 @@ class StaticData {
       role: 'Developer',
       avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face',
       isOnline: false,
+    ),
+  ];
+
+  static final List<Team> teams = [
+    Team(
+      id: '1',
+      name: 'Design Team',
+      description: 'UI/UX Design and Creative',
+      color: 'purple',
+      memberIds: ['2'], // Sarah Johnson
+    ),
+    Team(
+      id: '2',
+      name: 'Development Team',
+      description: 'Frontend and Backend Development',
+      color: 'blue',
+      memberIds: ['3', '5'], // Mike Chen, Alex Rodriguez
+    ),
+    Team(
+      id: '3',
+      name: 'QA Team',
+      description: 'Quality Assurance and Testing',
+      color: 'green',
+      memberIds: ['4'], // Emily Davis
+    ),
+    Team(
+      id: '4',
+      name: 'Management Team',
+      description: 'Project Management and Leadership',
+      color: 'orange',
+      memberIds: ['1'], // John Smith
     ),
   ];
 
@@ -141,5 +173,22 @@ class StaticData {
 
   static User getCurrentUser() {
     return users[0]; // John Smith as current user
+  }
+
+  static List<Team> getTeams() {
+    return teams;
+  }
+
+  static Team? getTeamByMemberId(String userId) {
+    try {
+      return teams.firstWhere((team) => team.memberIds.contains(userId));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static List<User> getTeamMembers(String teamId) {
+    final team = teams.firstWhere((team) => team.id == teamId);
+    return users.where((user) => team.memberIds.contains(user.id)).toList();
   }
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../controllers/task_controller.dart';
 import '../controllers/user_controller.dart';
 import '../widgets/task_card.dart';
+import '../widgets/team_filter_dropdown.dart';
 import '../utils/constants.dart';
 import '../utils/theme.dart';
 import 'task_detail_screen.dart';
@@ -135,7 +136,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           const SizedBox(width: 8),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(120),
+          preferredSize: const Size.fromHeight(160),
           child: Column(
             children: [
               Padding(
@@ -165,6 +166,67 @@ class _DashboardScreenState extends State<DashboardScreen>
                       vertical: 12,
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Consumer<TaskController>(
+                      builder: (context, taskController, child) {
+                        return TeamFilterDropdown(
+                          teams: taskController.getAvailableTeams(),
+                          selectedTeam: taskController.selectedTeam,
+                          onTeamSelected: (team) {
+                            taskController.setTeamFilter(team);
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 12),
+                    Consumer<TaskController>(
+                      builder: (context, taskController, child) {
+                        if (taskController.selectedTeam != null) {
+                          return GestureDetector(
+                            onTap: () {
+                              taskController.clearTeamFilter();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.primaryColor.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Clear',
+                                    style: TextStyle(
+                                      color: AppTheme.primaryColor,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.close,
+                                    size: 14,
+                                    color: AppTheme.primaryColor,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      },
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
